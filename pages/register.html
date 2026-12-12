@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create account | Sportspire</title>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script src="../assets/js/auth.js" defer></script>
+  </head>
+  <body
+    class="flex min-h-screen items-center justify-center bg-[#f7f8fa] px-6 font-sans text-[#121d2d]"
+  >
+    <main
+      class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8"
+    >
+      <a href="../index.html" class="text-xl font-bold">Sportspire</a>
+      <h1 class="mt-6 text-3xl font-bold">Create account</h1>
+
+      <form
+        id="auth-form"
+        data-mode="register"
+        class="mt-6 flex flex-col gap-4"
+      >
+        <input
+          name="name"
+          type="text"
+          placeholder="Full name"
+          required
+          class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#ff5a1f]"
+        />
+        <input
+          name="email"
+          type="email"
+          placeholder="Email"
+          required
+          class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#ff5a1f]"
+        />
+        <input
+          name="password"
+          type="password"
+          placeholder="Password"
+          minlength="6"
+          required
+          class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#ff5a1f]"
+        />
+        <p id="message" role="alert" class="text-sm text-red-600"></p>
+        <button
+          type="submit"
+          class="cursor-pointer rounded-xl bg-[#ff5a1f] py-3 font-bold text-white hover:bg-[#e84c16]"
+        >
+          Register
+        </button>
+      </form>
+
+      <p class="mt-5 text-center text-sm text-slate-500">
+        Already have an account?
+        <a href="./login.html" class="font-semibold text-[#ff5a1f]">Sign in</a>
+      </p>
+    </main>
+  </body>
+</html>
