@@ -1,176 +1,193 @@
-const productsContainer = document.querySelector("#products-container");
-const productCount = document.querySelector("#product-count");
-const sortProducts = document.querySelector("#sort-products");
-const searchInput = document.querySelector("#search");
-const categoryList = document.querySelector("#category-list");
+const container = document.querySelector("#products-container");
+const count = document.querySelector("#product-count");
+const search = document.querySelector("#search");
+const sort = document.querySelector("#sort-products");
 const minPrice = document.querySelector("#min-price");
 const maxPrice = document.querySelector("#max-price");
-const resetButton = document.querySelector("#reset-filters");
-
 const categoryButtons = document.querySelector("#category-buttons");
+const categoryList = document.querySelector("#category-list");
 
-let products = [];
+let products = []; // all approved products
 
+// ---------- 1. Get the products ----------
 async function loadProducts() {
-  productsContainer.innerHTML = `
-    <p class="col-span-full text-slate-500">Loading approved gear...</p>
-  `;
-
   try {
-    const response = await fetch(
-      "http://localhost:3000/products?isApproved=true",
-    );
-
-    if (!response.ok) {
-      throw new Error("Could not load products.");
-    }
-
+    const response = await fetch("http://localhost:3000/products?isApproved=true");
     products = await response.json();
     showCategories();
-    sortAndRenderProducts();
+    filterProducts();
   } catch (error) {
-    productsContainer.innerHTML = `
-      <p class="col-span-full rounded-xl bg-red-50 p-4 text-red-700">
-        Could not load products. Make sure <code>npm run api</code> is still running.
-      </p>
-    `;
+    console.log(error);
+    container.innerHTML = "<p>Could not load products. Is the API running?</p>";
   }
 }
 
-// Makes the buttons and checkboxes from the categories in the database.
+// ---------- 2. Make the category buttons and checkboxes ----------
 function showCategories() {
-  const names = [...new Set(products.map((product) => product.category))];
-  const style =
-    "rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold hover:border-[#ff5a1f] aria-pressed:bg-[#132238] aria-pressed:text-white";
+  const names = [];
 
-  categoryButtons.innerHTML = ["", ...names]
-    .map(
-      (name) =>
-        `<button type="button" data-category="${safe(name)}" class="${style}">${safe(name || "All Products")}</button>`,
-    )
-    .join("");
+  for (const product of products) {
+    if (!names.includes(product.category)) {
+      names.push(product.category);
+    }
+  }
 
-  categoryList.innerHTML = names
-    .map(
-      (name) =>
-        `<label><input type="checkbox" value="${safe(name)}" class="accent-[#ff5a1f]" /> ${safe(name)}</label>`,
-    )
-    .join("");
+  const style = "rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold aria-pressed:bg-[#132238] aria-pressed:text-white";
+  let buttons = `<button onclick="chooseCategory(this)" data-category="" class="${style}">All Products</button>`;
+  let boxes = "";
+
+  for (const name of names) {
+    buttons += `<button onclick="chooseCategory(this)" data-category="${safe(name)}" class="${style}">${safe(name)}</button>`;
+    boxes += `<label><input type="checkbox" onchange="filterProducts()" value="${safe(name)}" /> ${safe(name)}</label>`;
+  }
+
+  categoryButtons.innerHTML = buttons;
+  categoryList.innerHTML = boxes;
 }
 
-// Stops text typed by sellers from running as HTML.
-function safe(text) {
-  return String(text)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll('"', "&quot;");
+// A top button ticks only its own checkbox
+function chooseCategory(button) {
+  for (const box of categoryList.querySelectorAll("input")) {
+    box.checked = box.value === button.dataset.category;
+  }
+  filterProducts();
 }
 
-function renderProducts(productsList) {
-  productCount.textContent = `(${productsList.length} products)`;
+// ---------- 3. Search, filter and sort ----------
+function filterProducts() {
+  const text = search.value.toLowerCase();
+  const chosen = [];
 
-  productsContainer.innerHTML = productsList
-    .map(
-      (product) => `
-          <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
-            <img
-              src="${safe(product.image)}"
-              alt="${safe(product.title)}"
-              class="h-52 w-full object-cover"
-            />
+  for (const box of categoryList.querySelectorAll("input")) {
+    if (box.checked) {
+      chosen.push(box.value);
+    }
+  }
 
-            <div class="p-5">
-              <p class="text-sm font-medium text-[#ff5a1f]">
-                ${safe(product.category)}
-              </p>
+  // Colour the button that is selected
+  for (const button of categoryButtons.querySelectorAll("button")) {
+    const name = button.dataset.category;
+    const isAll = name === "" && chosen.length === 0;
+    const isOnlyOne = chosen.length === 1 && chosen[0] === name;
+    button.setAttribute("aria-pressed", isAll || isOnlyOne);
+  }
 
-              <h3 class="mt-2 text-lg font-bold">${safe(product.title)}</h3>
+  const result = [];
 
-              <div class="mt-4 flex items-center justify-between">
-                <span class="text-xl font-bold">$${product.price}</span>
-                <span class="text-sm text-slate-500">
-                  ${product.stock} in stock
-                </span>
-              </div>
+  for (const product of products) {
+    if (!product.title.toLowerCase().includes(text)) continue;
+    if (chosen.length > 0 && !chosen.includes(product.category)) continue;
+    if (minPrice.value && product.price < Number(minPrice.value)) continue;
+    if (maxPrice.value && product.price > Number(maxPrice.value)) continue;
+    result.push(product);
+  }
 
-              <button
-                type="button"
-                class="mt-5 w-full rounded-xl bg-[#132238] px-4 py-3 font-semibold text-white hover:bg-[#203a5d]"
-              >
-                View product
-              </button>
-            </div>
-          </article>
-        `,
-    )
-    .join("");
-}
-
-function sortAndRenderProducts() {
-  const searchItem = searchInput.value.trim().toLowerCase();
-  const checked = [...categoryList.querySelectorAll("input:checked")];
-  const categories = checked.map((box) => box.value);
-  const min = Number(minPrice.value) || 0;
-  const max = Number(maxPrice.value) || Infinity;
-
-  // Highlight the button that matches the ticked boxes.
-  categoryButtons.querySelectorAll("button").forEach((button) => {
-    const value = button.dataset.category;
-    const active = value
-      ? categories.length === 1 && categories[0] === value
-      : categories.length === 0;
-    button.setAttribute("aria-pressed", active);
-  });
-
-  const result = products.filter((product) => {
-    const title = product.title.toLowerCase();
-    const category = product.category.toLowerCase();
-
-    const matchesSearch =
-      title.includes(searchItem) || category.includes(searchItem);
-    const matchesCategory =
-      categories.length === 0 || categories.includes(product.category);
-    const matchesPrice = product.price >= min && product.price <= max;
-
-    return matchesSearch && matchesCategory && matchesPrice;
-  });
-
-  if (sortProducts.value === "low-to-high") {
+  if (sort.value === "low-to-high") {
     result.sort((a, b) => a.price - b.price);
-  } else if (sortProducts.value === "high-to-low") {
+  }
+  if (sort.value === "high-to-low") {
     result.sort((a, b) => b.price - a.price);
   }
 
-  renderProducts(result);
+  showProducts(result);
 }
 
-function resetFilters() {
-  searchInput.value = "";
+// ---------- 4. Show the cards ----------
+function showProducts(list) {
+  let html = "";
+
+  for (const product of list) {
+    html += `
+      <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <a href="./pages/product.html?id=${product.id}">
+          <img src="${safe(product.image)}" alt="${safe(product.title)}" class="h-52 w-full object-cover" />
+        </a>
+        <div class="p-5">
+          <p class="text-sm text-[#ff5a1f]">${safe(product.category)}</p>
+          <h3 class="mt-2 text-lg font-bold">${safe(product.title)}</h3>
+          <p class="mt-2 text-xl font-bold">$${product.price}</p>
+          <p class="text-sm text-slate-500">${product.stock} in stock</p>
+          <button onclick="addToCart(${product.id})" class="mt-4 w-full cursor-pointer rounded-xl bg-[#ff5a1f] py-3 font-semibold text-white">Add to cart</button>
+        </div>
+      </article>`;
+  }
+
+  count.textContent = `(${list.length} products)`;
+  container.innerHTML = html;
+}
+
+// ---------- Cart ----------
+const cartButton = document.querySelector('[aria-label="Open cart"]');
+
+// Shows the number of items on the cart icon
+function showCartCount() {
+  let total = 0;
+  for (const item of getCart()) {
+    total += item.quantity;
+  }
+  cartButton.querySelector("span").textContent = total;
+}
+
+function addToCart(id) {
+  if (!user) {
+    alert("Please sign in to add items to your cart.");
+    location.href = "./pages/login.html";
+    return;
+  }
+
+  const cart = getCart();
+  const product = products.find((p) => p.id === id);
+  let item = cart.find((i) => i.productId === id);
+
+  if (!item) {
+    item = { productId: id, title: product.title, price: product.price, quantity: 0 };
+    cart.push(item);
+  }
+  if (item.quantity >= product.stock) {
+    alert("No more stock available.");
+    return;
+  }
+
+  item.quantity += 1;
+  saveCart(cart);
+  showCartCount();
+}
+
+cartButton.addEventListener("click", () => {
+  location.href = "./pages/cart.html";
+});
+showCartCount();
+
+// ---------- 5. Listen to the filters ----------
+search.addEventListener("input", filterProducts);
+sort.addEventListener("change", filterProducts);
+minPrice.addEventListener("input", filterProducts);
+maxPrice.addEventListener("input", filterProducts);
+
+document.querySelector("#reset-filters").addEventListener("click", () => {
+  search.value = "";
   minPrice.value = "";
   maxPrice.value = "";
-  sortProducts.value = "default";
-  categoryList
-    .querySelectorAll("input")
-    .forEach((box) => (box.checked = false));
-  sortAndRenderProducts();
-}
-
-sortProducts.addEventListener("change", sortAndRenderProducts);
-searchInput.addEventListener("input", sortAndRenderProducts);
-categoryList.addEventListener("change", sortAndRenderProducts);
-minPrice.addEventListener("input", sortAndRenderProducts);
-maxPrice.addEventListener("input", sortAndRenderProducts);
-resetButton.addEventListener("click", resetFilters);
-
-// A top button ticks only its own checkbox. "All Products" unticks everything.
-categoryButtons.addEventListener("click", (event) => {
-  const button = event.target.closest("button");
-  if (!button) return;
-
-  categoryList.querySelectorAll("input").forEach((box) => {
-    box.checked = box.value === button.dataset.category;
-  });
-  sortAndRenderProducts();
+  sort.value = "default";
+  chooseCategory(categoryButtons.querySelector("button")); // "All Products"
 });
 
+// ---------- 6. Logged-in user ----------
+const signIn = document.querySelector("#sign-in");
+const logout = document.querySelector("#logout");
+
+if (user) {
+  signIn.textContent = user.name;
+  signIn.removeAttribute("href");
+  logout.hidden = false;
+}
+
+logout.addEventListener("click", () => {
+  localStorage.removeItem("user");
+  localStorage.removeItem("token");
+  localStorage.removeItem("cart");
+  location.reload();
+});
+
+// ---------- 7. Start ----------
 loadProducts();

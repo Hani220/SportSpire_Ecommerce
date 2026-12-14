@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sportspire</title>
     <link rel="stylesheet" href="./assets/css/style.css" />
+    <script src="./assets/js/common.js" defer></script>
+    <script src="./assets/js/main.js" defer></script>
     <script src="./assets/js/main.js" defer></script>
   </head>
   <body class="bg-[#f7f8fa] font-sans text-[#121d2d]">
@@ -51,11 +53,19 @@
           >
         </button>
         <a
+          id="sign-in"
           href="./pages/login.html"
-          class="rounded-xl bg-[#132238] px-4 py-2 text-sm font-semibold text-white hover:bg-[#203a5d]"
+          class="rounded-xl bg-[#132238] px-4 py-2 text-sm font-semibold text-white"
+          >Sign In</a
         >
-          Sign In
-        </a>
+        <button
+          id="logout"
+          type="button"
+          hidden
+          class="cursor-pointer text-sm font-semibold text-slate-500"
+        >
+          Logout
+        </button>
       </nav>
     </header>
 
@@ -82,7 +92,7 @@
             >Shop Gear</a
           >
           <a
-            href="#"
+            href="./pages/seller.html"
             class="rounded-xl bg-white px-6 py-4 font-bold text-[#132238] transition hover:bg-slate-100"
             >Sell on Sportspire</a
           >

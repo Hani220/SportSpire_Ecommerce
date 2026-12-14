@@ -7,6 +7,13 @@ form.addEventListener("submit", async (event) => {
   message.textContent = "";
 
   const data = Object.fromEntries(new FormData(form));
+  if (isRegister) {
+    if (data.password !== data.confirmPassword) {
+      message.textContent = "Passwords do not match.";
+      return;
+    }
+    delete data.confirmPassword; // don't save it in db.json
+  }
 
   if (isRegister) {
     ((data.role = "user"), (data.isActive = true));
