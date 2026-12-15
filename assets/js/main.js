@@ -12,7 +12,9 @@ let products = []; // all approved products
 // ---------- 1. Get the products ----------
 async function loadProducts() {
   try {
-    const response = await fetch("http://localhost:3000/products?isApproved=true");
+    const response = await fetch(
+      "http://localhost:3000/products?isApproved=true",
+    );
     products = await response.json();
     showCategories();
     filterProducts();
@@ -32,7 +34,8 @@ function showCategories() {
     }
   }
 
-  const style = "rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold aria-pressed:bg-[#132238] aria-pressed:text-white";
+  const style =
+    "rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold aria-pressed:bg-[#132238] aria-pressed:text-white";
   let buttons = `<button onclick="chooseCategory(this)" data-category="" class="${style}">All Products</button>`;
   let boxes = "";
 
@@ -54,8 +57,7 @@ function chooseCategory(button) {
 }
 
 // ---------- 3. Search, filter and sort ----------
-function filterProducts() {
-  const text = search.value.toLowerCase();
+async function filterProducts() {
   const chosen = [];
 
   for (const box of categoryList.querySelectorAll("input")) {
@@ -72,23 +74,19 @@ function filterProducts() {
     button.setAttribute("aria-pressed", isAll || isOnlyOne);
   }
 
-  const result = [];
+  // Build the address, one filter at a time
+  let url = "http://localhost:3000/products?isApproved=true";
 
-  for (const product of products) {
-    if (!product.title.toLowerCase().includes(text)) continue;
-    if (chosen.length > 0 && !chosen.includes(product.category)) continue;
-    if (minPrice.value && product.price < Number(minPrice.value)) continue;
-    if (maxPrice.value && product.price > Number(maxPrice.value)) continue;
-    result.push(product);
-  }
+  if (search.value) url += "&q=" + encodeURIComponent(search.value);
+  for (const name of chosen) url += "&category=" + encodeURIComponent(name);
+  if (minPrice.value) url += "&price_gte=" + minPrice.value;
+  if (maxPrice.value) url += "&price_lte=" + maxPrice.value;
+  if (sort.value === "low-to-high") url += "&_sort=price&_order=asc";
+  if (sort.value === "high-to-low") url += "&_sort=price&_order=desc";
 
-  if (sort.value === "low-to-high") {
-    result.sort((a, b) => a.price - b.price);
-  }
-  if (sort.value === "high-to-low") {
-    result.sort((a, b) => b.price - a.price);
-  }
-
+  // The server does the searching, filtering and sorting
+  const response = await fetch(url);
+  const result = await response.json();
   showProducts(result);
 }
 
@@ -140,7 +138,12 @@ function addToCart(id) {
   let item = cart.find((i) => i.productId === id);
 
   if (!item) {
-    item = { productId: id, title: product.title, price: product.price, quantity: 0 };
+    item = {
+      productId: id,
+      title: product.title,
+      price: product.price,
+      quantity: 0,
+    };
     cart.push(item);
   }
   if (item.quantity >= product.stock) {
@@ -159,10 +162,10 @@ cartButton.addEventListener("click", () => {
 showCartCount();
 
 // ---------- 5. Listen to the filters ----------
-search.addEventListener("input", filterProducts);
+search.addEventListener("change", filterProducts);
 sort.addEventListener("change", filterProducts);
-minPrice.addEventListener("input", filterProducts);
-maxPrice.addEventListener("input", filterProducts);
+minPrice.addEventListener("change", filterProducts);
+maxPrice.addEventListener("change", filterProducts);
 
 document.querySelector("#reset-filters").addEventListener("click", () => {
   search.value = "";
