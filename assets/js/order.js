@@ -1,0 +1,34 @@
+if (!user) {
+  location.href = "./login.html";
+}
+
+async function loadOrders() {
+  const response = await fetch(API + "/orders?userId=" + user.id);
+  const orders = await response.json();
+  let html = "";
+
+  for (const order of orders) {
+    // Get the product to show its name
+    const productResponse = await fetch(API + "/products/" + order.productId);
+    let title = "Product no longer available";
+
+    if (productResponse.ok) {
+      const product = await productResponse.json();
+      title = product.title;
+    }
+
+    html += `
+      <div class="rounded-2xl border border-slate-200 bg-white p-4">
+        <p class="font-semibold">${safe(title)}</p>
+        <p class="text-sm text-slate-500">Order #${order.id} · quantity ${order.quantity} · $${order.totalAmount}</p>
+      </div>`;
+  }
+
+  if (orders.length === 0) {
+    html = "<p>You have no orders yet.</p>";
+  }
+
+  document.querySelector("#orders").innerHTML = html;
+}
+
+loadOrders();
