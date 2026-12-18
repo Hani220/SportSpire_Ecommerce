@@ -62,10 +62,12 @@ async function loadProducts() {
 
   for (const product of products) {
     let status = "Approved";
+    let action = `<button onclick="changeProduct(${product.id}, false)" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold">Reject</button>`;
 
     if (!product.isApproved) {
       status = "Not Approved";
       notApproved = notApproved + 1;
+      action = `<button onclick="changeProduct(${product.id}, true)" class="rounded-xl bg-[#ff5a1f] px-4 py-2 text-sm font-semibold text-white">Approve</button>`;
     }
 
     html += `
@@ -76,8 +78,7 @@ async function loadProducts() {
           <p class="text-xs text-slate-500">$${product.price}</p>
         </div>
         <span class="text-xs font-semibold">${status}</span>
-        <button onclick="changeProduct(${product.id}, true)" class="rounded-xl bg-[#ff5a1f] px-4 py-2 text-sm font-semibold text-white">Approve</button>
-        <button onclick="changeProduct(${product.id}, false)" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold">Reject</button>
+        ${action}
         <button onclick="deleteProduct(${product.id})" class="rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-600">Delete</button>
       </div>`;
   }
@@ -140,9 +141,13 @@ async function loadOrders() {
       }
     }
 
+    const date = order.createdAt
+      ? " · " + new Date(order.createdAt).toLocaleDateString()
+      : "";
+
     html += `
       <div class="px-5 py-3">
-        <p class="text-sm font-semibold">Order #${order.id} · $${order.totalAmount}</p>
+        <p class="text-sm font-semibold">Order #${order.id} · $${order.totalAmount}${date}</p>
         <p class="text-xs text-slate-500">Buyer: ${safe(buyerName)}</p>
         <p class="text-xs text-slate-500">${safe(title)} × ${order.quantity}${safe(seller)}</p>
       </div>`;

@@ -21,10 +21,14 @@ async function loadOrders() {
       title = product.title;
     }
 
+    const date = order.createdAt
+      ? " · " + new Date(order.createdAt).toLocaleDateString()
+      : "";
+
     html += `
       <div class="rounded-2xl border border-slate-200 bg-white p-4">
         <p class="font-semibold">${safe(title)}</p>
-        <p class="text-sm text-slate-500">Order #${order.id} · quantity ${order.quantity} · $${order.totalAmount}</p>
+        <p class="text-sm text-slate-500">Order #${order.id} · quantity ${order.quantity} · $${order.totalAmount}${date}</p>
       </div>`;
   }
 

@@ -118,14 +118,16 @@
       "productId": 1,
       "userId": 3,
       "quantity": 2,
-      "totalAmount": 70
+      "totalAmount": 70,
+      "createdAt": "2026-12-10T10:30:00.000Z"
     },
     {
       "id": 2,
       "productId": 4,
       "userId": 3,
       "quantity": 1,
-      "totalAmount": 28
+      "totalAmount": 28,
+      "createdAt": "2026-12-12T15:45:00.000Z"
     }
   ]
 }

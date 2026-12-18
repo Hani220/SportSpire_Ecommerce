@@ -144,7 +144,10 @@ async function showOrders(id) {
   let html = "";
 
   for (const order of orders) {
-    html += `<p>Order #${order.id} · quantity ${order.quantity} · $${order.totalAmount}</p>`;
+    const date = order.createdAt
+      ? " · " + new Date(order.createdAt).toLocaleDateString()
+      : "";
+    html += `<p>Order #${order.id} · quantity ${order.quantity} · $${order.totalAmount}${date}</p>`;
   }
 
   if (orders.length === 0) {

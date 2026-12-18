@@ -53,7 +53,7 @@ To reset the data: `git checkout -- data/db.json`
 | PATCH  | `/products/:id`              | Edit a product / approve / reject |
 | DELETE | `/products/:id`              | Admin deletes a product           |
 | GET    | `/products?sellerId=:id`     | A seller's own products           |
-| POST   | `/orders`                    | Buy products (quantity, productId, userId, totalAmount) |
+| POST   | `/orders`                    | Buy products (quantity, productId, userId, totalAmount, createdAt) |
 | GET    | `/orders?userId=:id`         | My orders                         |
 | GET    | `/orders?productId=:id`      | Orders for one product            |
 | GET    | `/users`                     | Admin views users                 |

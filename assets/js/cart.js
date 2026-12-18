@@ -144,6 +144,7 @@ async function buyItem(item) {
       userId: user.id,
       quantity: item.quantity,
       totalAmount: product.price * item.quantity,
+      createdAt: new Date().toISOString(),
     }),
   });
 
