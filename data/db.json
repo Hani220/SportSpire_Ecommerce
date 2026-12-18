@@ -1,0 +1,131 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Admin",
+      "role": "admin",
+      "isActive": true,
+      "email": "admin@sportspire.com",
+      "password": "$2a$10$CbsPxvfogEN.Tj68syNLweBPKBXd9ifMAMFUeJsAC03G48wc/MWKm"
+    },
+    {
+      "id": 2,
+      "name": "Jane Doe",
+      "role": "user",
+      "isActive": true,
+      "email": "jane@sportspire.com",
+      "password": "$2a$10$EuIzor5bmsCDhQBqcrWFcO9OhfH5oSGMEvw7g2OxbAwAEERRMEZXa"
+    },
+    {
+      "id": 3,
+      "name": "John Smith",
+      "role": "user",
+      "isActive": true,
+      "email": "john@sportspire.com",
+      "password": "$2a$10$EuIzor5bmsCDhQBqcrWFcO9OhfH5oSGMEvw7g2OxbAwAEERRMEZXa"
+    },
+    {
+      "id": 4,
+      "name": "Sam Banned",
+      "role": "user",
+      "isActive": false,
+      "email": "sam@sportspire.com",
+      "password": "$2a$10$EuIzor5bmsCDhQBqcrWFcO9OhfH5oSGMEvw7g2OxbAwAEERRMEZXa"
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "title": "Nike Academy Football",
+      "description": "Durable football for training and match play.",
+      "category": "Football",
+      "image": "https://images.unsplash.com/photo-1575361204480-aadea25e6e68?auto=format&fit=crop&w=800&q=80",
+      "sellerId": 2,
+      "price": 35,
+      "stock": 4,
+      "isApproved": true
+    },
+    {
+      "id": 2,
+      "title": "Adjustable Dumbbell Set",
+      "description": "Space-saving dumbbells for home strength workouts.",
+      "category": "Fitness",
+      "image": "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=80",
+      "sellerId": 2,
+      "price": 120,
+      "stock": 5,
+      "isApproved": true
+    },
+    {
+      "id": 3,
+      "title": "Professional Tennis Racket",
+      "description": "Lightweight racket designed for control and power.",
+      "category": "Tennis",
+      "image": "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=800&q=80",
+      "sellerId": 2,
+      "price": 95,
+      "stock": 7,
+      "isApproved": true
+    },
+    {
+      "id": 4,
+      "title": "Training Basketball",
+      "description": "Indoor and outdoor basketball with reliable grip.",
+      "category": "Basketball",
+      "image": "https://images.unsplash.com/photo-1518065896235-a4c93e088e7a?auto=format&fit=crop&w=800&q=80",
+      "sellerId": 2,
+      "price": 28,
+      "stock": 12,
+      "isApproved": true
+    },
+    {
+      "id": 5,
+      "title": "Yoga Mat Pro",
+      "description": "Non-slip exercise mat for yoga, stretching, and mobility.",
+      "category": "Fitness",
+      "image": "https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?auto=format&fit=crop&w=800&q=80",
+      "sellerId": 2,
+      "price": 30,
+      "stock": 16,
+      "isApproved": true
+    },
+    {
+      "id": 6,
+      "title": "Running Shoes",
+      "description": "Comfortable lightweight shoes for everyday runs.",
+      "category": "Running",
+      "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
+      "sellerId": 2,
+      "price": 85,
+      "stock": 8,
+      "isApproved": true
+    },
+    {
+      "id": 7,
+      "title": "Sportspire Training Tee",
+      "description": "Light breathable tee for daily training sessions.",
+      "category": "Running",
+      "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIj48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iIzBkMWQzMSIvPjx0ZXh0IHg9IjMwMCIgeT0iMjAwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iNDYiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmY1YTFmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5TcG9ydHNwaXJlPC90ZXh0Pjx0ZXh0IHg9IjMwMCIgeT0iMjUwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjQiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlRyYWluaW5nIFRlZTwvdGV4dD48L3N2Zz4=",
+      "sellerId": 2,
+      "price": 25,
+      "stock": 10,
+      "isApproved": false
+    }
+  ],
+  "orders": [
+    {
+      "id": 1,
+      "productId": 1,
+      "userId": 3,
+      "quantity": 2,
+      "totalAmount": 70
+    },
+    {
+      "id": 2,
+      "productId": 4,
+      "userId": 3,
+      "quantity": 1,
+      "totalAmount": 28
+    }
+  ]
+}

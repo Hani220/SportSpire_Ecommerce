@@ -1,12 +1,13 @@
 {
   "name": "sporspire-ecommerce",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "A sports marketplace built with HTML, Tailwind CSS, JavaScript, JSON Server and JSON Server Auth.",
+  "main": "server.js",
   "scripts": {
+    "start": "node ./server.js",
+    "api": "node ./server.js",
     "dev": "npx @tailwindcss/cli -i ./assets/css/main.css -o ./assets/css/style.css --watch",
-    "build": "npx @tailwindcss/cli -i ./assets/css/main.css -o ./assets/css/style.css",
-    "api": "node ./server.js"
+    "build": "npx @tailwindcss/cli -i ./assets/css/main.css -o ./assets/css/style.css"
   },
   "keywords": [],
   "author": "",
