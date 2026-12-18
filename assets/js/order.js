@@ -1,8 +1,12 @@
+// My orders page. helpers.js, common.js, header.js and cart.js come first.
+
 if (!user) {
   location.href = "./login.html";
 }
 
 async function loadOrders() {
+  if (!user) return; // the redirect above is still running
+
   const response = await fetch(API + "/orders?userId=" + user.id);
   const orders = await response.json();
   let html = "";

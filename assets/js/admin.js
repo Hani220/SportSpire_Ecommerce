@@ -1,19 +1,7 @@
-const API = "http://localhost:3000";
+// Admin dashboard. helpers.js (API and safe) must be loaded first.
 
 // ---------- 1. Only the admin can open this page ----------
 const user = JSON.parse(localStorage.getItem("user"));
-
-if (!user || user.role !== "admin") {
-  location.href = "./login.html";
-}
-
-// Stops text typed by users from running as HTML
-function safe(text) {
-  return String(text)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll('"', "&quot;");
-}
 
 // ---------- 2. Users ----------
 async function loadUsers() {
@@ -45,11 +33,18 @@ async function loadUsers() {
       </div>`;
   }
 
+  if (users.length === 0) {
+    html = `<p class="px-5 py-3 text-sm text-slate-500">No users yet.</p>`;
+  }
+
   document.querySelector("#users").innerHTML = html;
   document.querySelector("#stat-users").textContent = users.length;
 }
 
 async function changeUser(id, isActive) {
+  const question = isActive ? "Unban this user?" : "Ban this user?";
+  if (!confirm(question)) return;
+
   await fetch(API + "/users/" + id, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
@@ -87,6 +82,10 @@ async function loadProducts() {
       </div>`;
   }
 
+  if (products.length === 0) {
+    html = `<p class="px-5 py-3 text-sm text-slate-500">No products yet.</p>`;
+  }
+
   document.querySelector("#products").innerHTML = html;
   document.querySelector("#stat-products").textContent = products.length;
   document.querySelector("#stat-pending").textContent = notApproved;
@@ -110,15 +109,42 @@ async function deleteProduct(id) {
 
 // ---------- 4. Orders ----------
 async function loadOrders() {
-  const response = await fetch(API + "/orders");
-  const orders = await response.json();
+  // Get everything once, then look up the names
+  const ordersResponse = await fetch(API + "/orders");
+  const orders = await ordersResponse.json();
+
+  const usersResponse = await fetch(API + "/users");
+  const users = await usersResponse.json();
+
+  const productsResponse = await fetch(API + "/products");
+  const products = await productsResponse.json();
+
   let html = "";
 
   for (const order of orders) {
+    const buyer = users.find((u) => u.id === order.userId);
+    const product = products.find((p) => p.id === order.productId);
+
+    let buyerName = "Deleted user";
+    if (buyer) {
+      buyerName = buyer.name + " (" + buyer.email + ")";
+    }
+
+    let title = "Deleted product";
+    let seller = "";
+    if (product) {
+      title = product.title;
+      const sellerUser = users.find((u) => u.id === product.sellerId);
+      if (sellerUser) {
+        seller = " · Seller: " + sellerUser.name;
+      }
+    }
+
     html += `
       <div class="px-5 py-3">
         <p class="text-sm font-semibold">Order #${order.id} · $${order.totalAmount}</p>
-        <p class="text-xs text-slate-500">User ${order.userId} · Product ${order.productId} × ${order.quantity}</p>
+        <p class="text-xs text-slate-500">Buyer: ${safe(buyerName)}</p>
+        <p class="text-xs text-slate-500">${safe(title)} × ${order.quantity}${safe(seller)}</p>
       </div>`;
   }
 
@@ -131,13 +157,18 @@ async function loadOrders() {
 }
 
 // ---------- 5. Logout ----------
-document.querySelector("#logout").addEventListener("click", () => {
+function logout() {
   localStorage.removeItem("user");
   localStorage.removeItem("token");
   location.href = "./login.html";
-});
+}
 
 // ---------- 6. Start ----------
-loadUsers();
-loadProducts();
-loadOrders();
+if (!user || user.role !== "admin") {
+  location.href = "./login.html";
+} else {
+  document.querySelector("#logout").addEventListener("click", logout);
+  loadUsers();
+  loadProducts();
+  loadOrders();
+}

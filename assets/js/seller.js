@@ -25,6 +25,8 @@ function toBase64(file) {
 
 // ---------- 3. Show my products ----------
 async function loadMyProducts() {
+  if (!user) return; // the redirect above is still running
+
   const response = await fetch(API + "/products?sellerId=" + user.id);
   myProducts = await response.json();
   let html = "";
@@ -74,6 +76,7 @@ function updateMyProduct(id) {
 // ---------- 5. Save button ----------
 form.addEventListener("submit", async function (event) {
   event.preventDefault(); // don't reload the page
+  if (!user) return;
 
   // Is the user banned?
   const userResponse = await fetch(API + "/users/" + user.id);
