@@ -23,12 +23,21 @@ if (user && user.role === "admin" && !location.pathname.endsWith("admin.html")) 
     : "./pages/admin.html";
 }
 
-// Shows a small message in the corner for 2.5 seconds
+// Shows a small message in the corner for 2.5 seconds.
+// All messages go in one box, so they stack nicely instead of overlapping.
 function toast(text, isError) {
+  let box = document.querySelector("#toast-box");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "toast-box";
+    box.className = "fixed bottom-6 right-6 z-[60] flex flex-col gap-2";
+    document.body.append(box);
+  }
+
   const message = document.createElement("div");
   message.textContent = text;
   message.className =
-    "fixed bottom-6 right-6 z-[60] rounded-xl px-5 py-3 font-semibold text-white shadow-lg";
+    "rounded-xl px-5 py-3 font-semibold text-white shadow-lg";
 
   if (isError) {
     message.classList.add("bg-red-600");
@@ -36,7 +45,7 @@ function toast(text, isError) {
     message.classList.add("bg-[#0d1d31]");
   }
 
-  document.body.append(message);
+  box.append(message);
   setTimeout(function () {
     message.remove();
   }, 2500);

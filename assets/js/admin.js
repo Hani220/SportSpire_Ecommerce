@@ -43,7 +43,9 @@ async function loadUsers() {
 
 async function changeUser(id, isActive) {
   const question = isActive ? "Unban this user?" : "Ban this user?";
-  if (!confirm(question)) return;
+  const buttonText = isActive ? "Unban" : "Ban";
+  const ok = await askConfirm(question, buttonText);
+  if (!ok) return;
 
   await fetch(API + "/users/" + id, {
     method: "PATCH",
@@ -102,10 +104,14 @@ async function changeProduct(id, isApproved) {
 }
 
 async function deleteProduct(id) {
-  if (confirm("Delete this product?")) {
-    await fetch(API + "/products/" + id, { method: "DELETE" });
-    loadProducts();
-  }
+  const ok = await askConfirm(
+    "Delete this product? This cannot be undone.",
+    "Delete",
+  );
+  if (!ok) return;
+
+  await fetch(API + "/products/" + id, { method: "DELETE" });
+  loadProducts();
 }
 
 // ---------- 4. Orders ----------
@@ -132,9 +138,11 @@ async function loadOrders() {
     }
 
     let title = "Deleted product";
+    let photo = `<div class="h-12 w-12 shrink-0 rounded-lg bg-slate-100"></div>`;
     let seller = "";
     if (product) {
       title = product.title;
+      photo = `<img src="${safe(product.image)}" alt="" class="h-12 w-12 shrink-0 rounded-lg object-cover" />`;
       const sellerUser = users.find((u) => u.id === product.sellerId);
       if (sellerUser) {
         seller = " · Seller: " + sellerUser.name;
@@ -146,10 +154,13 @@ async function loadOrders() {
       : "";
 
     html += `
-      <div class="px-5 py-3">
-        <p class="text-sm font-semibold">Order #${order.id} · $${order.totalAmount}${date}</p>
-        <p class="text-xs text-slate-500">Buyer: ${safe(buyerName)}</p>
-        <p class="text-xs text-slate-500">${safe(title)} × ${order.quantity}${safe(seller)}</p>
+      <div class="flex items-center gap-3 px-5 py-3">
+        ${photo}
+        <div>
+          <p class="text-sm font-semibold">Order #${order.id} · $${order.totalAmount}${date}</p>
+          <p class="text-xs text-slate-500">Buyer: ${safe(buyerName)}</p>
+          <p class="text-xs text-slate-500">${safe(title)} × ${order.quantity}${safe(seller)}</p>
+        </div>
       </div>`;
   }
 

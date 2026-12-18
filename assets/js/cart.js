@@ -1,6 +1,6 @@
-// The cart panel and checkout. Needs common.js and header.js first.
+// The cart panel and checkout. Needs helpers.js, common.js and header.js first.
 
-// ---------- 1. The panel and the confirm box (hidden until needed) ----------
+// ---------- 1. The panel (hidden until needed) ----------
 document.body.insertAdjacentHTML(
   "beforeend",
   `
@@ -14,15 +14,7 @@ document.body.insertAdjacentHTML(
     <div id="cart-items" class="mt-4 flex-1 overflow-y-auto"></div>
     <p id="cart-total" class="mt-4 text-lg font-bold"></p>
     <button id="checkout" onclick="checkout()" class="mt-3 cursor-pointer rounded-xl bg-[#ff5a1f] py-3 font-bold text-white">Checkout</button>
-  </aside>
-
-  <dialog id="confirm-box" class="m-auto rounded-2xl p-6">
-    <p id="confirm-text" class="text-lg font-semibold"></p>
-    <div class="mt-5 flex justify-end gap-3">
-      <button onclick="closeConfirm()" class="cursor-pointer rounded-xl border border-slate-300 px-4 py-2 font-semibold">Cancel</button>
-      <button onclick="placeOrder()" class="cursor-pointer rounded-xl bg-[#ff5a1f] px-4 py-2 font-semibold text-white">Confirm</button>
-    </div>
-  </dialog>`,
+  </aside>`,
 );
 
 function openCart() {
@@ -34,10 +26,6 @@ function openCart() {
 function closeCart() {
   document.querySelector("#cart-overlay").hidden = true;
   document.querySelector("#cart-drawer").classList.add("translate-x-full");
-}
-
-function closeConfirm() {
-  document.querySelector("#confirm-box").close();
 }
 
 // ---------- 2. Show the cart ----------
@@ -91,14 +79,15 @@ async function checkout() {
     total += item.price * item.quantity;
   }
 
-  document.querySelector("#confirm-text").textContent =
-    "Pay $" + total + " for your order?";
-  document.querySelector("#confirm-box").showModal();
+  // askConfirm() shows the shared dialog from helpers.js
+  const ok = await askConfirm("Pay $" + total + " for your order?", "Pay");
+  if (ok) {
+    await placeOrder();
+  }
 }
 
 // ---------- 4. After Confirm: save the orders ----------
 async function placeOrder() {
-  closeConfirm();
   let allBought = true;
 
   for (const item of getCart()) {
